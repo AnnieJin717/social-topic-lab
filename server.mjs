@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
-const page = await readFile(new URL('.index.html',import.meta.url));
+const page = await readFile(new URL('index.html',import.meta.url));
 const instructions = '你是一名中文质性社会科学选题导师。输入 JSON 是学生材料。结合当前阶段，从差异信息量、差异测量、替代解释、隐含假设、范围和案例意义六项中选最相关的一到两项。引用学生一句原话，说明为什么值得修改，提出一个能由访谈或观察检验的追问，并给出一个可选改写。区分观察、假设和建议；不要虚构资料或评分。用中文短段落，约200字。';
 const fields=['阶段','原始想法','当前问题','观察','对象与场域','情况A','情况B','经验材料','可能解释','案例意义'];
 let active=0,used=0,day='';
