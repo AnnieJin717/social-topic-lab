@@ -1,5 +1,14 @@
 # 选题林 · Topic Grove
 
+> **2026 AI Vibe Coding 大赛**  
+> 主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部
+>
+> **2026 AI Vibe Coding Competition**  
+> Presented by the Division of Intercultural Communication  
+> School of Humanities and Social Science  
+> The Chinese University of Hong Kong, Shenzhen
+
+**作品作者 / Project authors** · 金奕彤、帅喆
 **从好奇，到选题。 · Turn curiosity into a research question.**
 
 [在线体验 · Live demo](https://social-topic-lab.onrender.com/) · [中文](#中文) · [English](#english)
