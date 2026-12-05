@@ -1500,12 +1500,12 @@ async function oldPage() {
 
 const workbench = await readFile(new URL('./workbench.html',import.meta.url),'utf8');
 async function partner(req,res){
- if(!key)return json(res,503,{error:'尚未配置模型密钥。'});
+ if(!key)return json(res,503,{error:'尚未配置模型密钥。',englishError:'The server has no model API key.'});
  let messages;try{messages=partnerMessages(await readBody(req));}catch{}
- if(!messages)return json(res,400,{error:'本轮资料格式有误。'});
+ if(!messages)return json(res,400,{error:'本轮资料格式有误。',englishError:'The request contains invalid research material.'});
  const today=new Date().toISOString().slice(0,10);
  if(usage.date!==today)usage={date:today,count:0};
- if(usage.count>=dailyLimit)return json(res,429,{error:'今日模型调用额度已用完。'});
+ if(usage.count>=dailyLimit)return json(res,429,{error:'今日模型调用额度已用完。',englishError:'The workspace has reached its daily request limit.'});
  usage.count++;
  try{
  const upstream=await fetch(base+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,messages,max_tokens:1800,...thinkingOptions}),signal:AbortSignal.timeout(90000)});
@@ -1520,19 +1520,28 @@ async function partner(req,res){
    429:'模型服务限流，请稍后再试。'
   }[upstream.status]||'模型服务暂时不可用，请稍后重试。';
   console.warn('[partner] upstream HTTP',upstream.status,'model',model);
-  return json(res,502,{error:'模型返回 '+upstream.status+'。'+hint});
+  const englishHint={
+   400:'Check the model name and endpoint in Render.',
+   401:'Check that the API key is valid for the configured provider.',
+   402:'Check your balance and credits with the model provider.',
+   403:'Check what models your API key can access.',
+   404:'Check the model name and endpoint.',
+   422:'Check the parameters supported by the model.',
+   429:'The provider is rate limiting requests. Try again shortly.'
+  }[upstream.status]||'The model provider is temporarily unavailable.';
+  return json(res,502,{error:'模型返回 '+upstream.status+'。'+hint,englishError:'Model service returned HTTP '+upstream.status+'. '+englishHint});
  }
  const choice=(await upstream.json()).choices?.[0];
  const answer=choice?.message?.content;
  if(typeof answer!=='string'||!answer.trim()){
   console.warn('[partner] empty answer, finish_reason:',choice?.finish_reason||'unknown');
-  return json(res,502,{error:choice?.finish_reason==='length'?'模型在输出正文前达到长度上限。请缩短输入或检查模型设置。':'模型返回了空正文，请重试。'});
+  return json(res,502,{error:choice?.finish_reason==='length'?'模型在输出正文前达到长度上限。请缩短输入或检查模型设置。':'模型返回了空正文，请重试。',englishError:choice?.finish_reason==='length'?'The model reached its output limit before sending a reply. Try a shorter input.':'The model returned an empty reply. Please try again.'});
  }
  return json(res,200,{answer:answer.trim()});
  }catch(error){
   const timeout=['AbortError','TimeoutError'].includes(error.name);
   console.warn('[partner]',timeout?'upstream timeout':'upstream connection or response error');
-  return json(res,502,{error:timeout?'模型连接超时，请稍后重试。':'服务器无法连接模型或读取回应。请检查接口地址和 Render 日志。'});
+  return json(res,502,{error:timeout?'模型连接超时，请稍后重试。':'服务器无法连接模型或读取回应。请检查接口地址和 Render 日志。',englishError:timeout?'The model request timed out. Try again shortly.':'The server could not connect to the model or read its response. Check the endpoint and Render logs.'});
  }
 }
 http.createServer(async (req, res) => {
